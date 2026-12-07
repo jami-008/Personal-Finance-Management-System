@@ -442,3 +442,6 @@ https://github.com/jami-008
 ## Project Status
 
 Current version includes the core Personal Finance Manager functionality with responsive UI, LocalStorage-based persistence, analytics, backup/restore, debt tracking, income tracking, monthly navigation, and PDF export.
+
+
+Version 2 released
