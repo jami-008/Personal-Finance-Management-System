@@ -13,9 +13,16 @@
     content="Offline Personal Finance Manager"
   />
 
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#A8C1C5" />
 
   <title>Personal Finance Manager</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
 
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -33,8 +40,14 @@
     <aside class="sidebar" id="sidebar">
 
       <div class="sidebar-brand">
-        <div class="brand-icon">
-          <span>৳</span>
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <rect x="4" y="10" width="32" height="23" rx="6" fill="#8FE996" stroke="#121417" stroke-width="2.5"/>
+            <path d="M9 10V7.5C9 5.5 10.6 4 12.5 4H28C30 4 31.5 5.5 31.5 7.5V10" fill="#FF635B" stroke="#121417" stroke-width="2.5"/>
+            <rect x="24" y="17" width="13" height="9" rx="4" fill="#FCFDFD" stroke="#121417" stroke-width="2.4"/>
+            <circle cx="29.5" cy="21.5" r="2" fill="#121417"/>
+            <path d="M11 20h7M11 25h5" stroke="#121417" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
         </div>
 
         <div class="brand-text">
@@ -50,7 +63,9 @@
           data-page-target="dashboard"
           type="button"
         >
-          <span class="nav-icon">⌂</span>
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+          </span>
           <span>Dashboard</span>
         </button>
 
@@ -59,7 +74,9 @@
           data-page-target="daily"
           type="button"
         >
-          <span class="nav-icon">↗</span>
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+          </span>
           <span>Daily Expense</span>
         </button>
 
@@ -68,7 +85,9 @@
           data-page-target="main-cost"
           type="button"
         >
-          <span class="nav-icon">▦</span>
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          </span>
           <span>Main Cost</span>
         </button>
 
@@ -77,7 +96,9 @@
           data-page-target="debt"
           type="button"
         >
-          <span class="nav-icon">⇄</span>
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/></svg>
+          </span>
           <span>Debt / Loan</span>
         </button>
 
@@ -86,7 +107,9 @@
           data-page-target="income"
           type="button"
         >
-          <span class="nav-icon">＋</span>
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </span>
           <span>Income</span>
         </button>
 
@@ -95,7 +118,9 @@
           data-page-target="analytics"
           type="button"
         >
-          <span class="nav-icon">▥</span>
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+          </span>
           <span>Analytics</span>
         </button>
 
@@ -104,7 +129,9 @@
           data-page-target="report"
           type="button"
         >
-          <span class="nav-icon">⇩</span>
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+          </span>
           <span>Report & Backup</span>
         </button>
 
@@ -171,6 +198,26 @@
           </div>
 
           <button
+            class="icon-btn theme-toggle-btn"
+            id="themeToggleBtn"
+            type="button"
+            aria-label="Toggle dark mode"
+            title="Toggle theme"
+          >
+            <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+
+          <button
+            class="secondary-btn topbar-pdf-btn"
+            id="topbarPdfBtn"
+            type="button"
+            title="Export Monthly PDF"
+          >
+            PDF
+          </button>
+
+          <button
             class="primary-btn desktop-quick-add"
             id="topQuickAddBtn"
             type="button"
@@ -200,8 +247,11 @@
 
           <div class="welcome-card">
 
-            <div>
-              <p class="section-kicker">MONTH OVERVIEW</p>
+            <div class="welcome-copy">
+              <span class="hero-pill-badge">
+                <span class="hero-pill-dot"></span>
+                MONTH OVERVIEW
+              </span>
 
               <h3 id="dashboardMonthTitle">
                 Monthly Finance Overview
@@ -211,15 +261,58 @@
                 Track your daily expenses, fixed costs,
                 income and debt in one place.
               </p>
+
+              <div class="welcome-actions">
+                <button
+                  type="button"
+                  class="primary-btn hero-cta-btn"
+                  id="heroQuickAddBtn"
+                >
+                  <span>＋ Add Expense</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="secondary-btn hero-pdf-btn"
+                  id="dashboardPdfBtn"
+                >
+                  Download PDF
+                </button>
+              </div>
             </div>
 
-            <button
-              type="button"
-              class="secondary-btn"
-              id="dashboardPdfBtn"
-            >
-              Download PDF
-            </button>
+            <div class="hero-right-cluster">
+              <div class="hero-clipart" aria-hidden="true">
+                <svg viewBox="0 0 180 130" fill="none">
+                  <!-- Pic-3 style dual Mint & Coral pill panels -->
+                  <rect x="26" y="14" width="56" height="98" rx="18" fill="#8FE996" stroke="#121417" stroke-width="2.5"/>
+                  <rect x="94" y="20" width="58" height="94" rx="18" fill="#FF635B" stroke="#121417" stroke-width="2.5"/>
+                  <!-- Curved doodle line & 4-point star -->
+                  <path d="M8 38 C 36 10, 128 8, 172 34" stroke="#121417" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M16 74 L19 82 L27 85 L19 88 L16 96 L13 88 L5 85 L13 82 Z" fill="#FCFDFD" stroke="#121417" stroke-width="1.8"/>
+                  <!-- Ink-line happy ledger/coin mascot (Pic 2 clip-art style) -->
+                  <circle cx="56" cy="60" r="24" fill="#FCFDFD" stroke="#121417" stroke-width="2.6"/>
+                  <circle cx="49" cy="56" r="2.5" fill="#121417"/>
+                  <circle cx="63" cy="56" r="2.5" fill="#121417"/>
+                  <path d="M49 65 Q56 71 63 65" stroke="#121417" stroke-width="2.4" stroke-linecap="round"/>
+                  <text x="56" y="47" text-anchor="middle" font-size="11" font-weight="800" fill="#121417">৳</text>
+                  <!-- Ink-line piggy/chart card -->
+                  <rect x="104" y="42" width="42" height="50" rx="10" fill="#FCFDFD" stroke="#121417" stroke-width="2.6"/>
+                  <path d="M113 78 V64 M124 78 V55 M135 78 V60" stroke="#121417" stroke-width="3.2" stroke-linecap="round"/>
+                  <circle cx="139" cy="30" r="10" fill="#121417"/>
+                  <path d="M135 34 L143 26 M137 26 H143 V32" stroke="#FCFDFD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+
+              <div class="hero-float-widget" aria-label="Monthly cashflow snapshot">
+                <div class="hero-float-top">
+                  <span>Net Balance</span>
+                  <span class="hero-float-badge" id="heroCashflowBadge">0%</span>
+                </div>
+                <strong id="heroNetCashflow">৳0</strong>
+                <small id="heroSpendBreakdown">Income minus monthly expenses</small>
+              </div>
+            </div>
 
           </div>
 
@@ -457,7 +550,12 @@
               class="empty-state"
               id="dashboardRecentEmpty"
             >
-              <span>↗</span>
+              <span class="clipart-badge" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none">
+                  <path d="M12 8h24v32l-4-3-4 3-4-3-4 3-4-3-4 3V8z" fill="#8FE996" stroke="#121417" stroke-width="2.5" stroke-linejoin="round"/>
+                  <path d="M18 17h12M18 23h9M18 29h6" stroke="#121417" stroke-width="2.4" stroke-linecap="round"/>
+                </svg>
+              </span>
               <h4>No expenses yet</h4>
               <p>Add your first daily expense.</p>
             </div>
@@ -490,13 +588,23 @@
               </p>
             </div>
 
-            <button
-              class="primary-btn"
-              id="openDailyExpenseModalBtn"
-              type="button"
-            >
-              ＋ Add Expense
-            </button>
+            <div class="section-actions">
+              <button
+                class="secondary-btn"
+                id="manageDailyOptionsBtn"
+                type="button"
+              >
+                ⚙ Manage Options
+              </button>
+
+              <button
+                class="primary-btn"
+                id="openDailyExpenseModalBtn"
+                type="button"
+              >
+                ＋ Add Expense
+              </button>
+            </div>
 
           </div>
 
@@ -602,7 +710,13 @@
               class="empty-state"
               id="dailyExpenseEmpty"
             >
-              <span>↗</span>
+              <span class="clipart-badge" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none">
+                  <rect x="8" y="14" width="32" height="22" rx="6" fill="#FCFDFD" stroke="#121417" stroke-width="2.5"/>
+                  <circle cx="24" cy="25" r="6" fill="#8FE996" stroke="#121417" stroke-width="2.3"/>
+                  <path d="M13 14l4-6h14l4 6" stroke="#121417" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
               <h4>No daily expense found</h4>
               <p>
                 Add your first transaction for this month.
@@ -637,13 +751,23 @@
               </p>
             </div>
 
-            <button
-              class="primary-btn"
-              id="openMainCostModalBtn"
-              type="button"
-            >
-              ＋ Add Main Cost
-            </button>
+            <div class="section-actions">
+              <button
+                class="secondary-btn"
+                id="manageMainOptionsBtn"
+                type="button"
+              >
+                ⚙ Manage Options
+              </button>
+
+              <button
+                class="primary-btn"
+                id="openMainCostModalBtn"
+                type="button"
+              >
+                ＋ Add Main Cost
+              </button>
+            </div>
 
           </div>
 
@@ -690,7 +814,12 @@
               class="empty-state"
               id="mainCostEmpty"
             >
-              <span>▦</span>
+              <span class="clipart-badge coral" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none">
+                  <path d="M8 22L24 9l16 13v17H8V22z" fill="#FF635B" stroke="#121417" stroke-width="2.5" stroke-linejoin="round"/>
+                  <rect x="19" y="26" width="10" height="13" fill="#FCFDFD" stroke="#121417" stroke-width="2.3"/>
+                </svg>
+              </span>
               <h4>No main cost added</h4>
               <p>
                 Add rent, bills or other major monthly costs.
@@ -781,7 +910,12 @@
                 class="empty-state compact"
                 id="receivableEmpty"
               >
-                <span>↓</span>
+                <span class="clipart-badge" aria-hidden="true">
+                  <svg viewBox="0 0 48 48" fill="none">
+                    <circle cx="24" cy="24" r="16" fill="#8FE996" stroke="#121417" stroke-width="2.5"/>
+                    <path d="M24 15v17M17 26l7 7 7-7" stroke="#121417" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
                 <h4>No receivable entry</h4>
               </div>
 
@@ -810,7 +944,12 @@
                 class="empty-state compact"
                 id="payableEmpty"
               >
-                <span>↑</span>
+                <span class="clipart-badge coral" aria-hidden="true">
+                  <svg viewBox="0 0 48 48" fill="none">
+                    <circle cx="24" cy="24" r="16" fill="#FF635B" stroke="#121417" stroke-width="2.5"/>
+                    <path d="M24 33V16M17 22l7-7 7 7" stroke="#121417" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
                 <h4>No payable entry</h4>
               </div>
 
@@ -892,7 +1031,14 @@
               class="empty-state"
               id="incomeEmpty"
             >
-              <span>＋</span>
+              <span class="clipart-badge" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none">
+                  <path d="M24 39V21" stroke="#121417" stroke-width="2.6" stroke-linecap="round"/>
+                  <path d="M24 26c-8 0-12-4-12-10 6 0 12 4 12 10z" fill="#8FE996" stroke="#121417" stroke-width="2.4" stroke-linejoin="round"/>
+                  <path d="M24 22c8 0 12-4 12-10-6 0-12 4-12 10z" fill="#8FE996" stroke="#121417" stroke-width="2.4" stroke-linejoin="round"/>
+                  <rect x="13" y="38" width="22" height="4" rx="2" fill="#121417"/>
+                </svg>
+              </span>
               <h4>No income recorded</h4>
               <p>
                 Add an income entry for this month.
@@ -937,10 +1083,10 @@
               <div class="panel-header">
                 <div>
                   <p class="section-kicker">
-                    DAY BY DAY
+                    DAILY COST TREND
                   </p>
 
-                  <h3>Daily Spending</h3>
+                  <h3>Day-by-Day Daily Spending</h3>
                 </div>
               </div>
 
@@ -958,10 +1104,10 @@
               <div class="panel-header">
                 <div>
                   <p class="section-kicker">
-                    EXPENSE TYPE
+                    EXPENSE SPLIT
                   </p>
 
-                  <h3>Main vs Daily</h3>
+                  <h3>Main Cost vs Daily Cost</h3>
                 </div>
               </div>
 
@@ -974,16 +1120,18 @@
             </article>
 
 
-            <article class="panel">
+            <article class="panel panel-daily-analysis">
 
               <div class="panel-header">
                 <div>
                   <p class="section-kicker">
-                    CATEGORIES
+                    DAILY COST ANALYSIS
                   </p>
 
                   <h3>Daily Category Breakdown</h3>
                 </div>
+
+                <span class="analysis-type-pill daily">Variable · Donut &amp; Freq</span>
               </div>
 
               <div
@@ -995,20 +1143,22 @@
             </article>
 
 
-            <article class="panel">
+            <article class="panel panel-dark-showcase panel-main-analysis">
 
               <div class="panel-header">
                 <div>
                   <p class="section-kicker">
-                    MAIN COST
+                    MAIN COST ANALYSIS
                   </p>
 
-                  <h3>Main Cost Breakdown</h3>
+                  <h3>Fixed &amp; Major Cost Allocation</h3>
                 </div>
+
+                <span class="analysis-type-pill main">Fixed · Stacked Cards</span>
               </div>
 
               <div
-                class="category-analysis-list"
+                class="main-cost-analysis-wrap"
                 id="mainCostAnalysisList"
               >
               </div>
@@ -1058,17 +1208,27 @@
                 <h4>Monthly PDF Report</h4>
 
                 <p>
-                  Download the currently selected month's complete report.
+                  Download or print the selected month's complete report on both mobile and PC.
                 </p>
               </div>
 
-              <button
-                class="primary-btn"
-                id="downloadPdfBtn"
-                type="button"
-              >
-                Download PDF
-              </button>
+              <div class="pdf-card-actions">
+                <button
+                  class="primary-btn"
+                  id="downloadPdfBtn"
+                  type="button"
+                >
+                  Download PDF
+                </button>
+
+                <button
+                  class="secondary-btn"
+                  id="printPdfBtn"
+                  type="button"
+                >
+                  Print / Save PDF
+                </button>
+              </div>
 
             </article>
 
@@ -1203,7 +1363,9 @@
       data-page-target="dashboard"
       type="button"
     >
-      <span>⌂</span>
+      <span class="mobile-nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      </span>
       <small>Home</small>
     </button>
 
@@ -1212,7 +1374,9 @@
       data-page-target="daily"
       type="button"
     >
-      <span>↗</span>
+      <span class="mobile-nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+      </span>
       <small>Daily</small>
     </button>
 
@@ -1230,7 +1394,9 @@
       data-page-target="main-cost"
       type="button"
     >
-      <span>▦</span>
+      <span class="mobile-nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      </span>
       <small>Main</small>
     </button>
 
@@ -1239,7 +1405,9 @@
       id="mobileMoreBtn"
       type="button"
     >
-      <span>•••</span>
+      <span class="mobile-nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+      </span>
       <small>More</small>
     </button>
 
@@ -1399,9 +1567,19 @@
 
 
           <div class="field-group full-width">
-            <label for="dailyExpenseCategory">
-              Category
-            </label>
+            <div class="field-label-row">
+              <label for="dailyExpenseCategory">
+                Category
+              </label>
+
+              <button
+                class="inline-link-btn"
+                id="quickAddDailyOptionBtn"
+                type="button"
+              >
+                + New Option
+              </button>
+            </div>
 
             <select
               id="dailyExpenseCategory"
@@ -1410,47 +1588,6 @@
               <option value="">
                 Select category
               </option>
-
-              <option value="Food">
-                Food
-              </option>
-
-              <option value="Transport">
-                Transport
-              </option>
-
-              <option value="Shopping">
-                Shopping
-              </option>
-
-              <option value="Medicine/Health">
-                Medicine / Health
-              </option>
-
-              <option value="Entertainment">
-                Entertainment
-              </option>
-
-              <option value="Education">
-                Education
-              </option>
-
-              <option value="Personal">
-                Personal
-              </option>
-
-              <option value="Mobile/Recharge">
-                Mobile / Recharge
-              </option>
-
-              <option value="Other">
-                Other
-              </option>
-
-              <option value="__custom__">
-                + Custom Category
-              </option>
-
             </select>
           </div>
 
@@ -1460,15 +1597,25 @@
             id="customDailyCategoryWrap"
           >
             <label for="customDailyCategory">
-              Custom Category
+              New Daily Option Name
             </label>
 
-            <input
-              type="text"
-              id="customDailyCategory"
-              maxlength="40"
-              placeholder="Example: Snacks"
-            />
+            <div class="inline-create-row">
+              <input
+                type="text"
+                id="customDailyCategory"
+                maxlength="40"
+                placeholder="e.g. Snacks, Coffee, Laundry"
+              />
+
+              <button
+                class="secondary-btn"
+                id="saveCustomDailyOptionBtn"
+                type="button"
+              >
+                Add &amp; Select
+              </button>
+            </div>
           </div>
 
 
@@ -1562,9 +1709,19 @@
         <div class="form-grid">
 
           <div class="field-group full-width">
-            <label for="mainCostCategory">
-              Cost Type
-            </label>
+            <div class="field-label-row">
+              <label for="mainCostCategory">
+                Cost Type
+              </label>
+
+              <button
+                class="inline-link-btn"
+                id="quickAddMainOptionBtn"
+                type="button"
+              >
+                + New Option
+              </button>
+            </div>
 
             <select
               id="mainCostCategory"
@@ -1573,39 +1730,34 @@
               <option value="">
                 Select cost type
               </option>
-
-              <option value="Mess Rent">
-                Mess Rent
-              </option>
-
-              <option value="Khala Bill">
-                Khala Bill
-              </option>
-
-              <option value="WiFi">
-                WiFi
-              </option>
-
-              <option value="Pani">
-                Pani
-              </option>
-
-              <option value="Electricity">
-                Electricity
-              </option>
-
-              <option value="Gas">
-                Gas
-              </option>
-
-              <option value="Semester/Credit Fee">
-                Semester / Credit Fee
-              </option>
-
-              <option value="Tour/Event">
-                Tour / Event
-              </option>
             </select>
+          </div>
+
+
+          <div
+            class="field-group full-width hidden"
+            id="customMainCategoryWrap"
+          >
+            <label for="customMainCategory">
+              New Main Cost Option Name
+            </label>
+
+            <div class="inline-create-row">
+              <input
+                type="text"
+                id="customMainCategory"
+                maxlength="40"
+                placeholder="e.g. Gym, Tuition, Maid"
+              />
+
+              <button
+                class="secondary-btn"
+                id="saveCustomMainOptionBtn"
+                type="button"
+              >
+                Add &amp; Select
+              </button>
+            </div>
           </div>
 
 
@@ -2003,6 +2155,88 @@
 
 
   <!-- =====================================================
+       OPTIONS MANAGER MODAL
+  ====================================================== -->
+  <div
+    class="modal"
+    id="optionsManagerModal"
+    aria-hidden="true"
+  >
+
+    <div class="modal-backdrop" data-close-modal></div>
+
+    <div class="modal-dialog">
+
+      <div class="modal-header">
+
+        <div>
+          <p class="section-kicker" id="optionsManagerKicker">
+            CUSTOM OPTIONS
+          </p>
+
+          <h3 id="optionsManagerTitle">
+            Manage Options
+          </h3>
+        </div>
+
+        <button
+          class="icon-btn"
+          type="button"
+          data-close-modal
+        >
+          ×
+        </button>
+
+      </div>
+
+      <form id="optionsManagerForm" class="options-create-form">
+        <input type="hidden" id="optionsManagerType" value="daily" />
+
+        <div class="inline-create-row">
+          <input
+            type="text"
+            id="optionsManagerInput"
+            maxlength="40"
+            placeholder="Enter new option name..."
+            required
+          />
+
+          <button
+            class="primary-btn"
+            type="submit"
+          >
+            ＋ Create
+          </button>
+        </div>
+      </form>
+
+      <div class="options-list-wrap" id="optionsManagerList"></div>
+
+      <div class="modal-actions options-manager-footer">
+        <button
+          class="secondary-btn"
+          id="resetOptionsDefaultsBtn"
+          type="button"
+        >
+          Reset Defaults
+        </button>
+
+        <button
+          class="primary-btn"
+          type="button"
+          data-close-modal
+        >
+          Done
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- =====================================================
        CONFIRM DIALOG
   ====================================================== -->
   <div
@@ -2067,6 +2301,15 @@
   </div>
 
 
+
+  <!-- =====================================================
+       PRINTABLE FULL-MONTH REPORT SHEET (PRINT / MOBILE PDF)
+  ====================================================== -->
+  <section
+    class="print-report-sheet"
+    id="printReportSheet"
+    aria-hidden="true"
+  ></section>
 
   <!-- =====================================================
        JAVASCRIPT

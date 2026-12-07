@@ -26,6 +26,7 @@
 
   const STORAGE_KEY = "personalFinanceManager_v2";
   const STORAGE_VERSION = 2;
+  const THEME_KEY = "pfm_theme_preference";
 
   const DEFAULT_DAILY_CATEGORIES = [
     "Food",
@@ -37,6 +38,30 @@
     "Personal",
     "Mobile/Recharge",
     "Other"
+  ];
+
+  const DEFAULT_MAIN_COST_CATEGORIES = [
+    "Mess Rent",
+    "Khala Bill",
+    "WiFi",
+    "Pani",
+    "Electricity",
+    "Gas",
+    "Semester/Credit Fee",
+    "Tour/Event"
+  ];
+
+  const ANALYTICS_PALETTE = [
+    "#8fe996",
+    "#ff635b",
+    "#a8c1c5",
+    "#46c96a",
+    "#ff8c86",
+    "#6b9299",
+    "#22c55e",
+    "#38bdf8",
+    "#fb7185",
+    "#475569"
   ];
 
   const PAGE_TITLES = {
@@ -73,6 +98,8 @@
     nextMonthBtn: $("#nextMonthBtn"),
 
     topQuickAddBtn: $("#topQuickAddBtn"),
+    topbarPdfBtn: $("#topbarPdfBtn"),
+    themeToggleBtn: $("#themeToggleBtn"),
     mobileQuickAddBtn: $("#mobileQuickAddBtn"),
 
     mobileMoreBtn: $("#mobileMoreBtn"),
@@ -81,6 +108,10 @@
 
     dashboardMonthTitle: $("#dashboardMonthTitle"),
     dashboardPdfBtn: $("#dashboardPdfBtn"),
+    heroQuickAddBtn: $("#heroQuickAddBtn"),
+    heroNetCashflow: $("#heroNetCashflow"),
+    heroCashflowBadge: $("#heroCashflowBadge"),
+    heroSpendBreakdown: $("#heroSpendBreakdown"),
 
     summaryTotalExpense: $("#summaryTotalExpense"),
     summaryDailyExpense: $("#summaryDailyExpense"),
@@ -102,6 +133,7 @@
     dashboardRecentEmpty: $("#dashboardRecentEmpty"),
 
     openDailyExpenseModalBtn: $("#openDailyExpenseModalBtn"),
+    manageDailyOptionsBtn: $("#manageDailyOptionsBtn"),
     dailyPageTotal: $("#dailyPageTotal"),
     dailyPageCount: $("#dailyPageCount"),
     dailyPageTopCategory: $("#dailyPageTopCategory"),
@@ -115,6 +147,7 @@
     dailyExpenseEmpty: $("#dailyExpenseEmpty"),
 
     openMainCostModalBtn: $("#openMainCostModalBtn"),
+    manageMainOptionsBtn: $("#manageMainOptionsBtn"),
     mainCostPageTotal: $("#mainCostPageTotal"),
     mainCostPageCount: $("#mainCostPageCount"),
     highestMainCost: $("#highestMainCost"),
@@ -140,6 +173,8 @@
     mainCostAnalysisList: $("#mainCostAnalysisList"),
 
     downloadPdfBtn: $("#downloadPdfBtn"),
+    printPdfBtn: $("#printPdfBtn"),
+    printReportSheet: $("#printReportSheet"),
     exportBackupBtn: $("#exportBackupBtn"),
     importBackupBtn: $("#importBackupBtn"),
     importBackupInput: $("#importBackupInput"),
@@ -153,8 +188,10 @@
     dailyExpenseDate: $("#dailyExpenseDate"),
     dailyExpenseAmount: $("#dailyExpenseAmount"),
     dailyExpenseCategory: $("#dailyExpenseCategory"),
+    quickAddDailyOptionBtn: $("#quickAddDailyOptionBtn"),
     customDailyCategoryWrap: $("#customDailyCategoryWrap"),
     customDailyCategory: $("#customDailyCategory"),
+    saveCustomDailyOptionBtn: $("#saveCustomDailyOptionBtn"),
     dailyExpenseNote: $("#dailyExpenseNote"),
 
     mainCostModal: $("#mainCostModal"),
@@ -162,9 +199,22 @@
     mainCostForm: $("#mainCostForm"),
     mainCostEditId: $("#mainCostEditId"),
     mainCostCategory: $("#mainCostCategory"),
+    quickAddMainOptionBtn: $("#quickAddMainOptionBtn"),
+    customMainCategoryWrap: $("#customMainCategoryWrap"),
+    customMainCategory: $("#customMainCategory"),
+    saveCustomMainOptionBtn: $("#saveCustomMainOptionBtn"),
     mainCostDate: $("#mainCostDate"),
     mainCostAmount: $("#mainCostAmount"),
     mainCostNote: $("#mainCostNote"),
+
+    optionsManagerModal: $("#optionsManagerModal"),
+    optionsManagerKicker: $("#optionsManagerKicker"),
+    optionsManagerTitle: $("#optionsManagerTitle"),
+    optionsManagerForm: $("#optionsManagerForm"),
+    optionsManagerType: $("#optionsManagerType"),
+    optionsManagerInput: $("#optionsManagerInput"),
+    optionsManagerList: $("#optionsManagerList"),
+    resetOptionsDefaultsBtn: $("#resetOptionsDefaultsBtn"),
 
     debtModal: $("#debtModal"),
     debtModalTitle: $("#debtModalTitle"),
@@ -439,11 +489,38 @@
   }
 
 
+  function normalizeCategoryList(list, defaults) {
+    if (!Array.isArray(list) || !list.length) {
+      return [...defaults];
+    }
+
+    const seen = new Set();
+    const cleaned = [];
+
+    list.forEach(item => {
+      const name = String(item || "").trim();
+      if (!name) return;
+      const key = name.toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      cleaned.push(name);
+    });
+
+    return cleaned.length ? cleaned : [...defaults];
+  }
+
+
   function createDefaultStore() {
     return {
       version: STORAGE_VERSION,
       selectedMonth:
         getCurrentMonthKey(),
+      dailyCategories: [
+        ...DEFAULT_DAILY_CATEGORIES
+      ],
+      mainCostCategories: [
+        ...DEFAULT_MAIN_COST_CATEGORIES
+      ],
       months: {}
     };
   }
@@ -508,6 +585,18 @@
         )
           ? raw.selectedMonth
           : getCurrentMonthKey(),
+
+      dailyCategories:
+        normalizeCategoryList(
+          raw.dailyCategories,
+          DEFAULT_DAILY_CATEGORIES
+        ),
+
+      mainCostCategories:
+        normalizeCategoryList(
+          raw.mainCostCategories,
+          DEFAULT_MAIN_COST_CATEGORIES
+        ),
 
       months: {}
     };
@@ -820,6 +909,19 @@
       }
     );
 
+    if (dom.mobileMoreBtn) {
+      const morePages = [
+        "debt",
+        "income",
+        "analytics",
+        "report"
+      ];
+      dom.mobileMoreBtn.classList.toggle(
+        "active",
+        morePages.includes(page)
+      );
+    }
+
     dom.pageTitle.textContent =
       PAGE_TITLES[page];
 
@@ -1025,6 +1127,278 @@
 
 
   /* =========================================================
+     CUSTOM CATEGORY / OPTION MANAGER
+  ========================================================= */
+
+  function getCategoryOptions(type) {
+    return type === "main"
+      ? state.mainCostCategories
+      : state.dailyCategories;
+  }
+
+
+  function populateCategorySelect(
+    selectEl,
+    options,
+    placeholder,
+    extraValue = ""
+  ) {
+    const list = [...options];
+    if (
+      extraValue &&
+      extraValue !== "__custom__" &&
+      !list.includes(extraValue)
+    ) {
+      list.push(extraValue);
+    }
+
+    selectEl.innerHTML =
+      `<option value="">${escapeHTML(
+        placeholder
+      )}</option>` +
+      list
+        .map(
+          opt =>
+            `<option value="${escapeHTML(
+              opt
+            )}">${escapeHTML(opt)}</option>`
+        )
+        .join("") +
+      `<option value="__custom__">+ Create New Option</option>`;
+  }
+
+
+  function refreshOptionSelects(
+    dailyExtra = "",
+    mainExtra = ""
+  ) {
+    populateCategorySelect(
+      dom.dailyExpenseCategory,
+      state.dailyCategories,
+      "Select category",
+      dailyExtra
+    );
+
+    populateCategorySelect(
+      dom.mainCostCategory,
+      state.mainCostCategories,
+      "Select cost type",
+      mainExtra
+    );
+  }
+
+
+  function addCategoryOption(type, rawName) {
+    const name = String(rawName || "").trim();
+    if (!name) return null;
+
+    const list =
+      type === "main"
+        ? state.mainCostCategories
+        : state.dailyCategories;
+
+    const existing = list.find(
+      item =>
+        item.toLowerCase() ===
+        name.toLowerCase()
+    );
+
+    if (existing) {
+      return existing;
+    }
+
+    list.push(name);
+    saveStore();
+    refreshOptionSelects();
+    updateCategoryFilter();
+    return name;
+  }
+
+
+  function removeCategoryOption(type, name) {
+    const list =
+      type === "main"
+        ? state.mainCostCategories
+        : state.dailyCategories;
+
+    if (list.length <= 1) {
+      showToast(
+        "Keep at least one option.",
+        "error"
+      );
+      return;
+    }
+
+    const next = list.filter(
+      item => item !== name
+    );
+
+    if (type === "main") {
+      state.mainCostCategories = next;
+    } else {
+      state.dailyCategories = next;
+    }
+
+    saveStore();
+    refreshOptionSelects();
+    updateCategoryFilter();
+    renderOptionsManagerList(type);
+    showToast(`Removed "${name}".`);
+  }
+
+
+  function renderOptionsManagerList(type) {
+    const options =
+      getCategoryOptions(type);
+
+    dom.optionsManagerList.innerHTML =
+      options
+        .map(
+          name => `
+            <div class="option-chip-row">
+              <span class="option-chip-name">${escapeHTML(
+                name
+              )}</span>
+              <button
+                class="option-delete-btn"
+                type="button"
+                data-remove-option="${escapeHTML(
+                  name
+                )}"
+                aria-label="Remove ${escapeHTML(
+                  name
+                )}"
+                title="Remove option"
+              >
+                ×
+              </button>
+            </div>
+          `
+        )
+        .join("");
+  }
+
+
+  function openOptionsManager(type) {
+    dom.optionsManagerType.value = type;
+    dom.optionsManagerKicker.textContent =
+      type === "main"
+        ? "MAIN COST OPTIONS"
+        : "DAILY COST OPTIONS";
+    dom.optionsManagerTitle.textContent =
+      type === "main"
+        ? "Manage Main Cost Options"
+        : "Manage Daily Cost Options";
+    dom.optionsManagerInput.value = "";
+    dom.optionsManagerInput.placeholder =
+      type === "main"
+        ? "e.g. Gym, Tuition, Maid"
+        : "e.g. Snacks, Coffee, Laundry";
+
+    renderOptionsManagerList(type);
+    openModal(dom.optionsManagerModal);
+
+    setTimeout(() => {
+      dom.optionsManagerInput.focus();
+    }, 100);
+  }
+
+
+  dom.manageDailyOptionsBtn.addEventListener(
+    "click",
+    () => openOptionsManager("daily")
+  );
+
+  dom.manageMainOptionsBtn.addEventListener(
+    "click",
+    () => openOptionsManager("main")
+  );
+
+  dom.optionsManagerForm.addEventListener(
+    "submit",
+    event => {
+      event.preventDefault();
+      const type =
+        dom.optionsManagerType.value === "main"
+          ? "main"
+          : "daily";
+      const raw =
+        dom.optionsManagerInput.value.trim();
+
+      if (!raw) return;
+
+      const list = getCategoryOptions(type);
+      const alreadyExists = list.some(
+        item =>
+          item.toLowerCase() ===
+          raw.toLowerCase()
+      );
+
+      const added = addCategoryOption(
+        type,
+        raw
+      );
+
+      if (added) {
+        dom.optionsManagerInput.value = "";
+        renderOptionsManagerList(type);
+        showToast(
+          alreadyExists
+            ? `"${added}" already exists.`
+            : `Option "${added}" created.`
+        );
+      }
+    }
+  );
+
+  dom.optionsManagerList.addEventListener(
+    "click",
+    event => {
+      const btn = event.target.closest(
+        "[data-remove-option]"
+      );
+      if (!btn) return;
+      const type =
+        dom.optionsManagerType.value === "main"
+          ? "main"
+          : "daily";
+      const name = btn.getAttribute(
+        "data-remove-option"
+      );
+      if (name) {
+        removeCategoryOption(type, name);
+      }
+    }
+  );
+
+  dom.resetOptionsDefaultsBtn.addEventListener(
+    "click",
+    () => {
+      const type =
+        dom.optionsManagerType.value === "main"
+          ? "main"
+          : "daily";
+
+      if (type === "main") {
+        state.mainCostCategories = [
+          ...DEFAULT_MAIN_COST_CATEGORIES
+        ];
+      } else {
+        state.dailyCategories = [
+          ...DEFAULT_DAILY_CATEGORIES
+        ];
+      }
+
+      saveStore();
+      refreshOptionSelects();
+      updateCategoryFilter();
+      renderOptionsManagerList(type);
+      showToast("Default options restored.");
+    }
+  );
+
+
+  /* =========================================================
      DAILY EXPENSE FORM
   ========================================================= */
 
@@ -1036,6 +1410,8 @@
 
     dom.dailyExpenseDate.value =
       getDefaultDateForSelectedMonth();
+
+    refreshOptionSelects();
 
     dom.customDailyCategoryWrap.classList.add(
       "hidden"
@@ -1055,6 +1431,11 @@
     resetDailyExpenseForm();
 
     if (expense) {
+      refreshOptionSelects(
+        expense.category || "",
+        ""
+      );
+
       dom.dailyExpenseEditId.value =
         expense.id;
 
@@ -1064,25 +1445,8 @@
       dom.dailyExpenseAmount.value =
         expense.amount;
 
-      const defaultExists =
-        DEFAULT_DAILY_CATEGORIES.includes(
-          expense.category
-        );
-
-      if (defaultExists) {
-        dom.dailyExpenseCategory.value =
-          expense.category;
-      } else {
-        dom.dailyExpenseCategory.value =
-          "__custom__";
-
-        dom.customDailyCategoryWrap.classList.remove(
-          "hidden"
-        );
-
-        dom.customDailyCategory.value =
-          expense.category || "";
-      }
+      dom.dailyExpenseCategory.value =
+        expense.category || "";
 
       dom.dailyExpenseNote.value =
         expense.note || "";
@@ -1118,6 +1482,83 @@
     () => openDailyExpenseForm()
   );
 
+  if (dom.heroQuickAddBtn) {
+    dom.heroQuickAddBtn.addEventListener(
+      "click",
+      () => openDailyExpenseForm()
+    );
+  }
+
+
+  function toggleInlineCustomOption(
+    wrapEl,
+    inputEl,
+    show
+  ) {
+    wrapEl.classList.toggle("hidden", !show);
+    if (show) {
+      inputEl.focus();
+    }
+  }
+
+
+  dom.quickAddDailyOptionBtn.addEventListener(
+    "click",
+    () => {
+      const isHidden =
+        dom.customDailyCategoryWrap.classList.contains(
+          "hidden"
+        );
+      if (isHidden) {
+        dom.dailyExpenseCategory.value =
+          "__custom__";
+      }
+      toggleInlineCustomOption(
+        dom.customDailyCategoryWrap,
+        dom.customDailyCategory,
+        isHidden
+      );
+    }
+  );
+
+
+  dom.saveCustomDailyOptionBtn.addEventListener(
+    "click",
+    () => {
+      const created = addCategoryOption(
+        "daily",
+        dom.customDailyCategory.value
+      );
+      if (!created) {
+        showToast(
+          "Enter an option name first.",
+          "error"
+        );
+        dom.customDailyCategory.focus();
+        return;
+      }
+      dom.dailyExpenseCategory.value =
+        created;
+      dom.customDailyCategory.value = "";
+      dom.customDailyCategoryWrap.classList.add(
+        "hidden"
+      );
+      showToast(
+        `Daily option "${created}" added.`
+      );
+    }
+  );
+
+  dom.customDailyCategory.addEventListener(
+    "keydown",
+    event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        dom.saveCustomDailyOptionBtn.click();
+      }
+    }
+  );
+
 
   dom.dailyExpenseCategory.addEventListener(
     "change",
@@ -1126,14 +1567,11 @@
         dom.dailyExpenseCategory.value ===
         "__custom__";
 
-      dom.customDailyCategoryWrap.classList.toggle(
-        "hidden",
-        !custom
+      toggleInlineCustomOption(
+        dom.customDailyCategoryWrap,
+        dom.customDailyCategory,
+        custom
       );
-
-      if (custom) {
-        dom.customDailyCategory.focus();
-      }
     }
   );
 
@@ -1157,19 +1595,22 @@
       if (
         category === "__custom__"
       ) {
-        category =
-          dom.customDailyCategory
-            .value.trim();
+        const created = addCategoryOption(
+          "daily",
+          dom.customDailyCategory.value
+        );
 
-        if (!category) {
+        if (!created) {
           showToast(
-            "Please enter a custom category.",
+            "Please enter a custom option name.",
             "error"
           );
 
           dom.customDailyCategory.focus();
           return;
         }
+
+        category = created;
       }
 
       if (
@@ -1286,6 +1727,15 @@
     dom.mainCostDate.value =
       getDefaultDateForSelectedMonth();
 
+    refreshOptionSelects();
+
+    dom.customMainCategoryWrap.classList.add(
+      "hidden"
+    );
+
+    dom.customMainCategory.value =
+      "";
+
     dom.mainCostModalTitle.textContent =
       "Add Main Cost";
   }
@@ -1297,6 +1747,11 @@
     resetMainCostForm();
 
     if (item) {
+      refreshOptionSelects(
+        "",
+        item.category || ""
+      );
+
       dom.mainCostEditId.value =
         item.id;
 
@@ -1334,6 +1789,80 @@
   );
 
 
+  dom.quickAddMainOptionBtn.addEventListener(
+    "click",
+    () => {
+      const isHidden =
+        dom.customMainCategoryWrap.classList.contains(
+          "hidden"
+        );
+      if (isHidden) {
+        dom.mainCostCategory.value =
+          "__custom__";
+      }
+      toggleInlineCustomOption(
+        dom.customMainCategoryWrap,
+        dom.customMainCategory,
+        isHidden
+      );
+    }
+  );
+
+
+  dom.saveCustomMainOptionBtn.addEventListener(
+    "click",
+    () => {
+      const created = addCategoryOption(
+        "main",
+        dom.customMainCategory.value
+      );
+      if (!created) {
+        showToast(
+          "Enter an option name first.",
+          "error"
+        );
+        dom.customMainCategory.focus();
+        return;
+      }
+      dom.mainCostCategory.value =
+        created;
+      dom.customMainCategory.value = "";
+      dom.customMainCategoryWrap.classList.add(
+        "hidden"
+      );
+      showToast(
+        `Main cost option "${created}" added.`
+      );
+    }
+  );
+
+  dom.customMainCategory.addEventListener(
+    "keydown",
+    event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        dom.saveCustomMainOptionBtn.click();
+      }
+    }
+  );
+
+
+  dom.mainCostCategory.addEventListener(
+    "change",
+    () => {
+      const custom =
+        dom.mainCostCategory.value ===
+        "__custom__";
+
+      toggleInlineCustomOption(
+        dom.customMainCategoryWrap,
+        dom.customMainCategory,
+        custom
+      );
+    }
+  );
+
+
   dom.mainCostForm.addEventListener(
     "submit",
     event => {
@@ -1344,8 +1873,26 @@
           dom.mainCostAmount.value
         );
 
-      const category =
+      let category =
         dom.mainCostCategory.value;
+
+      if (category === "__custom__") {
+        const created = addCategoryOption(
+          "main",
+          dom.customMainCategory.value
+        );
+
+        if (!created) {
+          showToast(
+            "Please enter a custom cost type.",
+            "error"
+          );
+          dom.customMainCategory.focus();
+          return;
+        }
+
+        category = created;
+      }
 
       const date =
         dom.mainCostDate.value;
@@ -1837,7 +2384,7 @@
     const categories =
       [
         ...new Set([
-          ...DEFAULT_DAILY_CATEGORIES,
+          ...state.dailyCategories,
           ...customCategories
         ])
       ].sort();
@@ -2137,6 +2684,39 @@
       `${getMonthName(
         state.selectedMonth
       )} Finance Overview`;
+
+    if (dom.heroNetCashflow) {
+      const net = incomeTotal - totalExpense;
+      const prefix = net < 0 ? "-" : "";
+      dom.heroNetCashflow.textContent =
+        prefix + formatMoney(Math.abs(net));
+
+      if (dom.heroCashflowBadge) {
+        if (incomeTotal > 0) {
+          const savedPct = Math.round(
+            (net / incomeTotal) * 100
+          );
+          dom.heroCashflowBadge.textContent =
+            `${savedPct >= 0 ? "+" : ""}${savedPct}%`;
+          dom.heroCashflowBadge.classList.toggle(
+            "negative",
+            savedPct < 0
+          );
+        } else {
+          dom.heroCashflowBadge.textContent =
+            totalExpense > 0 ? "Expense" : "Ready";
+          dom.heroCashflowBadge.classList.toggle(
+            "negative",
+            totalExpense > 0
+          );
+        }
+      }
+
+      if (dom.heroSpendBreakdown) {
+        dom.heroSpendBreakdown.textContent =
+          `Income ${formatMoney(incomeTotal)} · Spend ${formatMoney(totalExpense)}`;
+      }
+    }
   }
 
 
@@ -3237,7 +3817,7 @@
       "12px 6px 0";
 
     chart.style.borderBottom =
-      "1px solid var(--border)";
+      "2px solid var(--border)";
 
     values.forEach(item => {
       const column =
@@ -3314,16 +3894,21 @@
         `${barHeight}px`;
 
       bar.style.borderRadius =
-        "5px 5px 2px 2px";
+        "6px 6px 2px 2px";
+
+      bar.style.border =
+        item.amount > 0
+          ? "1.5px solid var(--ink)"
+          : "none";
 
       bar.style.background =
         item.amount > 0
-          ? "linear-gradient(180deg, #60a5fa 0%, #2563eb 100%)"
+          ? "#8fe996"
           : "var(--surface-2)";
 
       bar.style.boxShadow =
         item.amount > 0
-          ? "0 4px 10px rgba(37,99,235,.12)"
+          ? "2px 2px 0 var(--ink)"
           : "none";
 
       bar.title =
@@ -3369,84 +3954,76 @@
      ANALYTICS
   ========================================================= */
 
-  function renderProgressAnalysis(
-    container,
-    totals,
-    emptyText
+  function buildSvgDonut(
+    segments,
+    total,
+    centerLabel,
+    centerSublabel
   ) {
-    const entries =
-      Object.entries(totals)
-        .sort(
-          (a, b) =>
-            b[1] - a[1]
-        );
+    const size = 140;
+    const stroke = 18;
+    const radius = (size - stroke) / 2;
+    const circumference =
+      2 * Math.PI * radius;
 
-    if (!entries.length) {
-      container.innerHTML = `
-        <div class="empty-state compact">
-          <span>▥</span>
-          <h4>${escapeHTML(
-            emptyText
-          )}</h4>
+    let offset = 0;
+
+    const circles = segments
+      .filter(seg => seg.value > 0)
+      .map(seg => {
+        const fraction =
+          total > 0 ? seg.value / total : 0;
+        const dash = fraction * circumference;
+        const gap = circumference - dash;
+        const circle = `
+          <circle
+            cx="${size / 2}"
+            cy="${size / 2}"
+            r="${radius}"
+            fill="none"
+            stroke="${seg.color}"
+            stroke-width="${stroke}"
+            stroke-dasharray="${dash.toFixed(
+              2
+            )} ${gap.toFixed(2)}"
+            stroke-dashoffset="${(-offset).toFixed(
+              2
+            )}"
+            stroke-linecap="butt"
+          />
+        `;
+        offset += dash;
+        return circle;
+      })
+      .join("");
+
+    return `
+      <div class="donut-wrap">
+        <svg
+          class="analytics-donut"
+          viewBox="0 0 ${size} ${size}"
+          aria-hidden="true"
+        >
+          <circle
+            cx="${size / 2}"
+            cy="${size / 2}"
+            r="${radius}"
+            fill="none"
+            stroke="var(--surface-2)"
+            stroke-width="${stroke}"
+          />
+          ${circles}
+        </svg>
+        <div class="donut-center">
+          <strong>${escapeHTML(
+            centerLabel
+          )}</strong>
+          <span>${escapeHTML(
+            centerSublabel
+          )}</span>
         </div>
-      `;
-
-      return;
-    }
-
-    const max =
-      Math.max(
-        ...entries.map(
-          entry => entry[1]
-        )
-      );
-
-    container.innerHTML =
-      entries
-        .map(
-          ([name, amount]) => {
-            const width =
-              max > 0
-                ? Math.max(
-                    3,
-                    (amount / max) *
-                      100
-                  )
-                : 0;
-
-            return `
-              <div class="category-analysis-item">
-
-                <div class="category-analysis-top">
-
-                  <span>
-                    ${escapeHTML(
-                      name
-                    )}
-                  </span>
-
-                  <strong>
-                    ${formatMoney(
-                      amount
-                    )}
-                  </strong>
-
-                </div>
-
-                <div class="progress-track">
-
-                  <div
-                    class="progress-fill"
-                    style="width:${width}%"
-                  ></div>
-
-                </div>
-
-              </div>
-            `;
-          }
-        )
-        .join("");
+      </div>
+    `;
   }
 
 
@@ -3464,89 +4041,342 @@
         monthData.mainCosts
       );
 
-    const max =
-      Math.max(
-        daily,
-        main,
-        1
-      );
+    const total = daily + main;
 
-    const dailyWidth =
-      daily > 0
-        ? Math.max(
-            3,
-            (daily / max) * 100
-          )
-        : 0;
-
-    const mainWidth =
-      main > 0
-        ? Math.max(
-            3,
-            (main / max) * 100
-          )
-        : 0;
-
-    dom.mainVsDailyChart.innerHTML =
-      `
-        <div class="comparison-bars">
-
-          <div class="comparison-item">
-
-            <div class="comparison-label-row">
-
-              <span>Daily Expense</span>
-
-              <strong>
-                ${formatMoney(daily)}
-              </strong>
-
-            </div>
-
-            <div class="progress-track">
-
-              <div
-                class="progress-fill"
-                style="width:${dailyWidth}%"
-              ></div>
-
-            </div>
-
-          </div>
-
-          <div class="comparison-item">
-
-            <div class="comparison-label-row">
-
-              <span>Main Cost</span>
-
-              <strong>
-                ${formatMoney(main)}
-              </strong>
-
-            </div>
-
-            <div class="progress-track">
-
-              <div
-                class="progress-fill"
-                style="
-                  width:${mainWidth}%;
-                  background:
-                    linear-gradient(
-                      90deg,
-                      #7c3aed,
-                      #a78bfa
-                    );
-                "
-              ></div>
-
-            </div>
-
-          </div>
-
+    if (total <= 0) {
+      dom.mainVsDailyChart.innerHTML = `
+        <div class="empty-state compact">
+          <span>▥</span>
+          <h4>No expense data yet</h4>
         </div>
       `;
+      return;
+    }
+
+    const dailyPct = Math.round(
+      (daily / total) * 100
+    );
+    const mainPct = 100 - dailyPct;
+
+    const donutHtml = buildSvgDonut(
+      [
+        {
+          label: "Daily Cost",
+          value: daily,
+          color: "#8fe996"
+        },
+        {
+          label: "Main Cost",
+          value: main,
+          color: "#ff635b"
+        }
+      ],
+      total,
+      formatMoney(total),
+      "Total Spend"
+    );
+
+    const dominantText =
+      main > daily
+        ? `Fixed Main Costs account for ${mainPct}% of your monthly outflow.`
+        : daily > main
+          ? `Variable Daily Costs make up ${dailyPct}% of your monthly spending.`
+          : "Main Cost and Daily Cost are evenly balanced (50% / 50%).";
+
+    dom.mainVsDailyChart.innerHTML = `
+      <div class="split-analytics-box">
+        ${donutHtml}
+        <div class="split-metrics">
+          <div class="split-metric-card daily">
+            <div class="split-metric-top">
+              <span class="split-dot" style="background:#8fe996"></span>
+              <span>Daily Cost</span>
+              <strong class="split-pct">${dailyPct}%</strong>
+            </div>
+            <div class="split-metric-val">${formatMoney(
+              daily
+            )}</div>
+            <small>${
+              monthData.dailyExpenses.length
+            } entries · ${formatMoney(
+              calculateAveragePerDay(daily)
+            )}/day</small>
+          </div>
+
+          <div class="split-metric-card main">
+            <div class="split-metric-top">
+              <span class="split-dot" style="background:#ff635b"></span>
+              <span>Main Cost</span>
+              <strong class="split-pct">${mainPct}%</strong>
+            </div>
+            <div class="split-metric-val">${formatMoney(
+              main
+            )}</div>
+            <small>${
+              monthData.mainCosts.length
+            } fixed/major entries</small>
+          </div>
+        </div>
+        <p class="split-insight-pill">${escapeHTML(
+          dominantText
+        )}</p>
+      </div>
+    `;
+  }
+
+
+  function renderDailyCategoryAnalysis(
+    container,
+    dailyExpenses
+  ) {
+    if (!dailyExpenses.length) {
+      container.innerHTML = `
+        <div class="empty-state compact">
+          <span>↗</span>
+          <h4>No daily category data</h4>
+        </div>
+      `;
+      return;
+    }
+
+    const grouped = {};
+    dailyExpenses.forEach(item => {
+      const cat = item.category || "Other";
+      if (!grouped[cat]) {
+        grouped[cat] = {
+          amount: 0,
+          count: 0
+        };
+      }
+      grouped[cat].amount +=
+        Number(item.amount) || 0;
+      grouped[cat].count += 1;
+    });
+
+    const entries = Object.entries(
+      grouped
+    ).sort(
+      (a, b) => b[1].amount - a[1].amount
+    );
+
+    const totalDaily = entries.reduce(
+      (sum, [, info]) => sum + info.amount,
+      0
+    );
+
+    const segments = entries.map(
+      ([name, info], idx) => ({
+        label: name,
+        value: info.amount,
+        color:
+          ANALYTICS_PALETTE[
+            idx % ANALYTICS_PALETTE.length
+          ]
+      })
+    );
+
+    const donutHtml = buildSvgDonut(
+      segments,
+      totalDaily,
+      formatMoney(totalDaily),
+      `${entries.length} Categories`
+    );
+
+    const rowsHtml = entries
+      .map(([name, info], idx) => {
+        const color =
+          ANALYTICS_PALETTE[
+            idx % ANALYTICS_PALETTE.length
+          ];
+        const pct =
+          totalDaily > 0
+            ? Math.round(
+                (info.amount / totalDaily) *
+                  100
+              )
+            : 0;
+        const avg =
+          info.count > 0
+            ? info.amount / info.count
+            : 0;
+
+        return `
+          <div class="category-analysis-item">
+            <div class="category-analysis-top">
+              <span class="cat-name-with-dot">
+                <i class="cat-dot" style="background:${color}"></i>
+                ${escapeHTML(name)}
+                <small class="cat-count-badge">${
+                  info.count
+                }× · avg ${formatMoney(
+                  avg
+                )}</small>
+              </span>
+              <strong>${formatMoney(
+                info.amount
+              )} <small class="cat-pct">(${pct}%)</small></strong>
+            </div>
+            <div class="progress-track">
+              <div
+                class="progress-fill"
+                style="width:${Math.max(
+                  3,
+                  pct
+                )}%;background:${color};"
+              ></div>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    container.innerHTML = `
+      <div class="daily-donut-layout">
+        ${donutHtml}
+        <div class="daily-cat-rows">
+          ${rowsHtml}
+        </div>
+      </div>
+    `;
+  }
+
+
+  function renderMainCostAnalysis(
+    container,
+    mainCosts,
+    totalMonthlyExpense
+  ) {
+    if (!mainCosts.length) {
+      container.innerHTML = `
+        <div class="empty-state compact">
+          <span>▦</span>
+          <h4>No main cost data</h4>
+        </div>
+      `;
+      return;
+    }
+
+    const grouped = {};
+    mainCosts.forEach(item => {
+      const cat = item.category || "Other";
+      if (!grouped[cat]) {
+        grouped[cat] = {
+          amount: 0,
+          count: 0,
+          latestDate: item.date || ""
+        };
+      }
+      grouped[cat].amount +=
+        Number(item.amount) || 0;
+      grouped[cat].count += 1;
+      if (
+        item.date &&
+        item.date > grouped[cat].latestDate
+      ) {
+        grouped[cat].latestDate = item.date;
+      }
+    });
+
+    const entries = Object.entries(
+      grouped
+    ).sort(
+      (a, b) => b[1].amount - a[1].amount
+    );
+
+    const totalMain = entries.reduce(
+      (sum, [, info]) => sum + info.amount,
+      0
+    );
+
+    const stackedBar = entries
+      .map(([name, info], idx) => {
+        const color =
+          ANALYTICS_PALETTE[
+            (idx + 1) %
+              ANALYTICS_PALETTE.length
+          ];
+        const pct =
+          totalMain > 0
+            ? (info.amount / totalMain) * 100
+            : 0;
+        return `<div class="stacked-seg" style="width:${pct.toFixed(
+          2
+        )}%;background:${color}" title="${escapeHTML(
+          name
+        )}: ${formatMoney(
+          info.amount
+        )}"></div>`;
+      })
+      .join("");
+
+    const cardsHtml = entries
+      .map(([name, info], idx) => {
+        const color =
+          ANALYTICS_PALETTE[
+            (idx + 1) %
+              ANALYTICS_PALETTE.length
+          ];
+        const mainPct =
+          totalMain > 0
+            ? Math.round(
+                (info.amount / totalMain) * 100
+              )
+            : 0;
+        const budgetPct =
+          totalMonthlyExpense > 0
+            ? Math.round(
+                (info.amount /
+                  totalMonthlyExpense) *
+                  100
+              )
+            : 0;
+
+        return `
+          <div class="main-analysis-card">
+            <div class="main-analysis-head">
+              <span class="cat-name-with-dot">
+                <i class="cat-dot" style="background:${color}"></i>
+                <strong>${escapeHTML(
+                  name
+                )}</strong>
+              </span>
+              <span class="main-share-pill">${mainPct}% of Main</span>
+            </div>
+
+            <div class="main-analysis-amount">${formatMoney(
+              info.amount
+            )}</div>
+
+            <div class="main-analysis-meta">
+              <span>${info.count} ${
+                info.count === 1
+                  ? "entry"
+                  : "entries"
+              }</span>
+              <span>${budgetPct}% of total spend</span>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    container.innerHTML = `
+      <div class="main-allocation-summary">
+        <div class="main-allocation-top">
+          <span>Total Fixed / Main Costs</span>
+          <strong>${formatMoney(
+            totalMain
+          )}</strong>
+        </div>
+        <div class="stacked-allocation-bar">
+          ${stackedBar}
+        </div>
+      </div>
+
+      <div class="main-analysis-grid">
+        ${cardsHtml}
+      </div>
+    `;
   }
 
 
@@ -3554,30 +4384,25 @@
     const monthData =
       getCurrentMonthData();
 
+    const totalExpense =
+      sumAmounts(monthData.dailyExpenses) +
+      sumAmounts(monthData.mainCosts);
+
     renderDailyBarChart(
       dom.analyticsDailyChart
     );
 
     renderMainVsDaily();
 
-    renderProgressAnalysis(
+    renderDailyCategoryAnalysis(
       dom.categoryAnalysisList,
-
-      getDailyCategoryTotals(
-        monthData.dailyExpenses
-      ),
-
-      "No daily category data"
+      monthData.dailyExpenses
     );
 
-    renderProgressAnalysis(
+    renderMainCostAnalysis(
       dom.mainCostAnalysisList,
-
-      getMainCostCategoryTotals(
-        monthData.mainCosts
-      ),
-
-      "No main cost data"
+      monthData.mainCosts,
+      totalExpense
     );
   }
 
@@ -3598,6 +4423,8 @@
 
     link.href = url;
     link.download = filename;
+    link.rel = "noopener";
+    link.style.display = "none";
 
     document.body.appendChild(link);
 
@@ -3606,7 +4433,7 @@
 
     setTimeout(() => {
       URL.revokeObjectURL(url);
-    }, 500);
+    }, 15000);
   }
 
 
@@ -3915,6 +4742,22 @@
         data.incomes
       );
 
+    const netCashflow =
+      incomeTotal - expenseTotal;
+
+    const dailyPct =
+      expenseTotal > 0
+        ? Math.round(
+            (dailyTotal / expenseTotal) *
+              100
+          )
+        : 0;
+
+    const mainPct =
+      expenseTotal > 0
+        ? 100 - dailyPct
+        : 0;
+
     const receivable =
       sumAmounts(
         data.debts.filter(
@@ -3939,164 +4782,185 @@
 
     const lines = [];
 
-    const heading =
-      text =>
+    const heading = text =>
+      lines.push({
+        text,
+        size: 11,
+        bold: true,
+        sectionBar: true,
+        gap: 20
+      });
+
+    const normal = (text, opts = {}) =>
+      wrapPdfText(
+        text,
+        opts.maxLength || 84
+      ).forEach(line =>
         lines.push({
-          text,
-          size: 12,
-          bold: true,
-          gap: 18
-        });
+          text: line,
+          size: opts.size || 9,
+          bold: Boolean(opts.bold),
+          x: opts.x || 48,
+          gap: opts.gap || 13
+        })
+      );
 
-    const normal =
-      text =>
-        wrapPdfText(text).forEach(
-          line =>
-            lines.push({
-              text: line,
-              size: 9,
-              bold: false,
-              gap: 13
-            })
-        );
+    const rule = () =>
+      lines.push({
+        rule: true,
+        text: "",
+        gap: 10
+      });
 
-    const spacer = () =>
+    const spacer = (gap = 8) =>
       lines.push({
         text: "",
         size: 8,
-        gap: 8
+        gap
       });
 
-    lines.push({
-      text:
-        "PERSONAL FINANCE MANAGER",
-      size: 18,
-      bold: true,
-      gap: 24
-    });
+    const bounds =
+      getMonthBounds(
+        state.selectedMonth
+      );
 
     lines.push({
-      text:
-        getMonthName(
-          state.selectedMonth
-        ),
-      size: 13,
-      bold: true,
-      gap: 20
-    });
-
-    normal(
-      `Generated: ${new Date().toLocaleString(
+      banner: true,
+      text: "PERSONAL FINANCE REPORT",
+      subtext: `${getMonthName(
+        state.selectedMonth
+      )} (${bounds.min} to ${bounds.max})  |  Generated: ${new Date().toLocaleString(
         "en-GB"
-      )}`
-    );
+      )}`,
+      gap: 48
+    });
 
-    spacer();
+    spacer(6);
 
-    heading("MONTHLY SUMMARY");
+    heading("MONTHLY EXECUTIVE SUMMARY");
 
     normal(
       `Total Expense: ${pdfMoney(
         expenseTotal
-      )}`
-    );
-
-    normal(
-      `Daily Expense: ${pdfMoney(
+      )}   |   Daily Cost: ${pdfMoney(
         dailyTotal
-      )}`
-    );
-
-    normal(
-      `Main Cost: ${pdfMoney(
+      )} (${dailyPct}%)   |   Main Cost: ${pdfMoney(
         mainTotal
-      )}`
+      )} (${mainPct}%)`,
+      { bold: true }
     );
 
     normal(
-      `Average Per Day: ${pdfMoney(
+      `Average Expense / Day: ${pdfMoney(
         calculateAveragePerDay(
           expenseTotal
         )
-      )}`
-    );
-
-    normal(
-      `Total Income: ${pdfMoney(
+      )}   |   Total Income: ${pdfMoney(
         incomeTotal
+      )}   |   Net Cashflow: ${pdfMoney(
+        netCashflow
       )}`
     );
 
     normal(
       `Pending Receivable: ${pdfMoney(
         receivable
-      )}`
-    );
-
-    normal(
-      `Pending Payable: ${pdfMoney(
+      )}   |   Pending Payable: ${pdfMoney(
         payable
       )}`
     );
 
-    spacer();
-
-    heading("MAIN COSTS");
-
-    if (!data.mainCosts.length) {
-      normal(
-        "No main costs recorded."
-      );
-    } else {
-      sortByNewest(
-        data.mainCosts
-      ).forEach(
-        (item, index) => {
-          normal(
-            `${index + 1}. ${item.date} | ${item.category} | ${pdfMoney(
-              item.amount
-            )}${
-              item.note
-                ? ` | ${item.note}`
-                : ""
-            }`
-          );
-        }
-      );
-    }
-
-    spacer();
-
-    heading("DAILY EXPENSES");
-
-    if (
-      !data.dailyExpenses.length
-    ) {
-      normal(
-        "No daily expenses recorded."
-      );
-    } else {
-      sortByNewest(
+    const dailyDateTotals =
+      getDailyTotalsByDate(
         data.dailyExpenses
-      ).forEach(
-        (item, index) => {
-          normal(
-            `${index + 1}. ${item.date} | ${item.category} | ${pdfMoney(
-              item.amount
-            )}${
-              item.note
-                ? ` | ${item.note}`
-                : ""
-            }`
-          );
-        }
       );
-    }
+    const topDailyDay = getTopEntry(
+      dailyDateTotals
+    );
+    const topDailyCat = getTopEntry(
+      getDailyCategoryTotals(
+        data.dailyExpenses
+      )
+    );
 
-    spacer();
+    normal(
+      `Highest Daily Spend: ${
+        topDailyDay
+          ? `${topDailyDay[0]} (${pdfMoney(
+              topDailyDay[1]
+            )})`
+          : "None"
+      }   |   Top Daily Category: ${
+        topDailyCat
+          ? `${topDailyCat[0]} (${pdfMoney(
+              topDailyCat[1]
+            )})`
+          : "None"
+      }   |   Daily Txns: ${
+        data.dailyExpenses.length
+      }`
+    );
+
+    spacer(10);
 
     heading(
-      "DAILY CATEGORY BREAKDOWN"
+      "MAIN COST BREAKDOWN (FIXED & MAJOR)"
+    );
+
+    const mainTotals =
+      getMainCostCategoryTotals(
+        data.mainCosts
+      );
+    const mainEntries = Object.entries(
+      mainTotals
+    ).sort((a, b) => b[1] - a[1]);
+
+    if (!mainEntries.length) {
+      normal("No main costs recorded.");
+    } else {
+      mainEntries.forEach(
+        ([category, amount]) => {
+          const pct =
+            mainTotal > 0
+              ? Math.round(
+                  (amount / mainTotal) *
+                    100
+                )
+              : 0;
+          normal(
+            `- ${category}: ${pdfMoney(
+              amount
+            )} (${pct}% of Main Cost)`
+          );
+        }
+      );
+
+      rule();
+      normal("Main Cost Entries:", {
+        bold: true
+      });
+
+      sortByNewest(
+        data.mainCosts
+      ).forEach((item, index) => {
+        normal(
+          `${index + 1}. ${
+            item.date
+          } | ${item.category} | ${pdfMoney(
+            item.amount
+          )}${
+            item.note
+              ? ` | ${item.note}`
+              : ""
+          }`
+        );
+      });
+    }
+
+    spacer(10);
+
+    heading(
+      "DAILY COST BREAKDOWN (VARIABLE)"
     );
 
     const categoryTotals =
@@ -4107,51 +4971,76 @@
     const categoryEntries =
       Object.entries(
         categoryTotals
-      ).sort(
-        (a, b) =>
-          b[1] - a[1]
-      );
+      ).sort((a, b) => b[1] - a[1]);
 
     if (!categoryEntries.length) {
       normal(
-        "No category data."
+        "No daily expenses recorded."
       );
     } else {
       categoryEntries.forEach(
         ([category, amount]) => {
+          const pct =
+            dailyTotal > 0
+              ? Math.round(
+                  (amount /
+                    dailyTotal) *
+                    100
+                )
+              : 0;
           normal(
-            `${category}: ${pdfMoney(
+            `- ${category}: ${pdfMoney(
               amount
-            )}`
+            )} (${pct}% of Daily Cost)`
           );
         }
       );
+
+      rule();
+      normal("Daily Expense Entries:", {
+        bold: true
+      });
+
+      sortByNewest(
+        data.dailyExpenses
+      ).forEach((item, index) => {
+        normal(
+          `${index + 1}. ${
+            item.date
+          } | ${item.category} | ${pdfMoney(
+            item.amount
+          )}${
+            item.note
+              ? ` | ${item.note}`
+              : ""
+          }`
+        );
+      });
     }
 
-    spacer();
+    spacer(10);
 
-    heading("DEBT / LOAN");
+    heading("DEBT / LOAN RECORDS");
 
     if (!data.debts.length) {
-      normal(
-        "No debt records."
-      );
+      normal("No debt records.");
     } else {
-      sortByNewest(
-        data.debts
-      ).forEach(
+      sortByNewest(data.debts).forEach(
         (item, index) => {
           normal(
-            `${index + 1}. ${item.date} | ${
+            `${index + 1}. ${
+              item.date
+            } | ${
               item.type ===
               "receivable"
                 ? "Receive From"
                 : "Pay To"
-            }: ${item.person} | ${pdfMoney(
+            }: ${
+              item.person
+            } | ${pdfMoney(
               item.amount
             )} | ${
-              item.status ===
-              "settled"
+              item.status === "settled"
                 ? "Settled"
                 : "Pending"
             }${
@@ -4164,30 +5053,28 @@
       );
     }
 
-    spacer();
+    spacer(10);
 
-    heading("INCOME");
+    heading("INCOME RECORDS");
 
     if (!data.incomes.length) {
-      normal(
-        "No income recorded."
-      );
+      normal("No income recorded.");
     } else {
       sortByNewest(
         data.incomes
-      ).forEach(
-        (item, index) => {
-          normal(
-            `${index + 1}. ${item.date} | ${item.source} | ${pdfMoney(
-              item.amount
-            )}${
-              item.note
-                ? ` | ${item.note}`
-                : ""
-            }`
-          );
-        }
-      );
+      ).forEach((item, index) => {
+        normal(
+          `${index + 1}. ${
+            item.date
+          } | ${item.source} | ${pdfMoney(
+            item.amount
+          )}${
+            item.note
+              ? ` | ${item.note}`
+              : ""
+          }`
+        );
+      });
     }
 
     return lines;
@@ -4273,34 +5160,91 @@
       );
 
     const pageIds = [];
+    const totalPages = pages.length;
 
-    pages.forEach(page => {
+    pages.forEach((page, pageIndex) => {
       let stream = "";
 
       page.forEach(line => {
+        if (line.banner) {
+          stream +=
+            `0.071 0.078 0.090 rg\n` +
+            `42 ${line.y - 26} 511 46 re f\n` +
+            `BT\n/F2 15 Tf\n1 1 1 rg\n` +
+            `1 0 0 1 54 ${line.y + 4} Tm\n` +
+            `(${pdfSafeText(
+              line.text
+            )}) Tj\nET\n` +
+            `BT\n/F1 9 Tf\n0.561 0.914 0.588 rg\n` +
+            `1 0 0 1 54 ${line.y - 14} Tm\n` +
+            `(${pdfSafeText(
+              line.subtext || ""
+            )}) Tj\nET\n` +
+            `0 0 0 rg\n`;
+          return;
+        }
+
+        if (line.sectionBar) {
+          stream +=
+            `0.863 0.910 0.918 rg\n` +
+            `42 ${line.y - 5} 511 17 re f\n` +
+            `1.0 0.388 0.357 rg\n` +
+            `42 ${line.y - 5} 4 17 re f\n` +
+            `BT\n/F2 10 Tf\n0.071 0.078 0.090 rg\n` +
+            `1 0 0 1 50 ${line.y} Tm\n` +
+            `(${pdfSafeText(
+              line.text
+            )}) Tj\nET\n` +
+            `0 0 0 rg\n`;
+          return;
+        }
+
+        if (line.rule) {
+          stream +=
+            `0.659 0.757 0.773 RG\n` +
+            `0.8 w\n` +
+            `48 ${line.y + 3} m 547 ${
+              line.y + 3
+            } l S\n`;
+          return;
+        }
+
+        if (!line.text) return;
+
         const fontName =
-          line.bold
-            ? "F2"
-            : "F1";
+          line.bold ? "F2" : "F1";
+        const xPos = line.x || 48;
 
         stream +=
           `BT\n` +
-          `/${fontName} ${line.size || 9} Tf\n` +
-          `1 0 0 1 50 ${line.y} Tm\n` +
+          `/${fontName} ${
+            line.size || 9
+          } Tf\n` +
+          `0.043 0.082 0.067 rg\n` +
+          `1 0 0 1 ${xPos} ${line.y} Tm\n` +
           `(${pdfSafeText(
             line.text
           )}) Tj\n` +
           `ET\n`;
       });
 
+      stream +=
+        `BT\n/F1 8 Tf\n0.35 0.45 0.40 rg\n` +
+        `1 0 0 1 48 28 Tm\n` +
+        `(${pdfSafeText(
+          `Personal Finance Manager - ${getMonthName(
+            state.selectedMonth
+          )}`
+        )}) Tj\nET\n` +
+        `BT\n/F1 8 Tf\n0.35 0.45 0.40 rg\n` +
+        `1 0 0 1 495 28 Tm\n` +
+        `(Page ${
+          pageIndex + 1
+        } of ${totalPages}) Tj\nET\n`;
+
       const contentId =
         addObject(
-          `<<
-            /Length ${stream.length}
-          >>
-          stream
-          ${stream}
-          endstream`
+          `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`
         );
 
       const pageId =
@@ -4403,29 +5347,201 @@
   }
 
 
-  function downloadMonthlyPdf() {
+  function buildPrintReportHtml() {
+    const data = getCurrentMonthData();
+    const bounds = getMonthBounds(state.selectedMonth);
+    const dailyTotal = sumAmounts(data.dailyExpenses);
+    const mainTotal = sumAmounts(data.mainCosts);
+    const expenseTotal = dailyTotal + mainTotal;
+    const incomeTotal = sumAmounts(data.incomes);
+    const netCashflow = incomeTotal - expenseTotal;
+
+    const receivable = sumAmounts(
+      data.debts.filter(
+        item => item.type === "receivable" && item.status !== "settled"
+      )
+    );
+    const payable = sumAmounts(
+      data.debts.filter(
+        item => item.type === "payable" && item.status !== "settled"
+      )
+    );
+
+    const renderRows = (items, colsFn, emptyText) => {
+      if (!items.length) {
+        return `<p style="font-size:11px;color:#64748b;margin:4px 0 10px;">${escapeHTML(emptyText)}</p>`;
+      }
+      return `
+        <table class="print-table">
+          <thead>${colsFn.head}</thead>
+          <tbody>${items.map(colsFn.row).join("")}</tbody>
+        </table>
+      `;
+    };
+
+    const mainRows = renderRows(
+      sortByNewest(data.mainCosts),
+      {
+        head: "<tr><th>Date</th><th>Cost Type</th><th>Amount</th><th>Note</th></tr>",
+        row: item => `
+          <tr>
+            <td>${escapeHTML(item.date)}</td>
+            <td>${escapeHTML(item.category)}</td>
+            <td>${escapeHTML(formatMoney(item.amount))}</td>
+            <td>${escapeHTML(item.note || "—")}</td>
+          </tr>`
+      },
+      "No main costs recorded for this month."
+    );
+
+    const dailyRows = renderRows(
+      sortByNewest(data.dailyExpenses),
+      {
+        head: "<tr><th>Date</th><th>Category</th><th>Amount</th><th>Note</th></tr>",
+        row: item => `
+          <tr>
+            <td>${escapeHTML(item.date)}</td>
+            <td>${escapeHTML(item.category)}</td>
+            <td>${escapeHTML(formatMoney(item.amount))}</td>
+            <td>${escapeHTML(item.note || "—")}</td>
+          </tr>`
+      },
+      "No daily expenses recorded for this month."
+    );
+
+    const debtRows = renderRows(
+      sortByNewest(data.debts),
+      {
+        head: "<tr><th>Date</th><th>Type</th><th>Person</th><th>Amount</th><th>Status</th></tr>",
+        row: item => `
+          <tr>
+            <td>${escapeHTML(item.date)}</td>
+            <td>${item.type === "receivable" ? "Receive From" : "Pay To"}</td>
+            <td>${escapeHTML(item.person)}</td>
+            <td>${escapeHTML(formatMoney(item.amount))}</td>
+            <td>${item.status === "settled" ? "Settled" : "Pending"}</td>
+          </tr>`
+      },
+      "No debt/loan entries for this month."
+    );
+
+    const incomeRows = renderRows(
+      sortByNewest(data.incomes),
+      {
+        head: "<tr><th>Date</th><th>Source</th><th>Amount</th><th>Note</th></tr>",
+        row: item => `
+          <tr>
+            <td>${escapeHTML(item.date)}</td>
+            <td>${escapeHTML(item.source)}</td>
+            <td>${escapeHTML(formatMoney(item.amount))}</td>
+            <td>${escapeHTML(item.note || "—")}</td>
+          </tr>`
+      },
+      "No income entries for this month."
+    );
+
+    return `
+      <div class="print-banner">
+        <h1>Personal Finance Report — ${escapeHTML(getMonthName(state.selectedMonth))}</h1>
+        <p>Period: ${escapeHTML(bounds.min)} to ${escapeHTML(bounds.max)} · Generated ${escapeHTML(new Date().toLocaleString("en-GB"))}</p>
+      </div>
+      <div class="print-kpi-grid">
+        <div class="print-kpi-box"><span>Total Expense</span><strong>${escapeHTML(formatMoney(expenseTotal))}</strong></div>
+        <div class="print-kpi-box"><span>Daily Cost</span><strong>${escapeHTML(formatMoney(dailyTotal))}</strong></div>
+        <div class="print-kpi-box"><span>Main Cost</span><strong>${escapeHTML(formatMoney(mainTotal))}</strong></div>
+        <div class="print-kpi-box"><span>Total Income</span><strong>${escapeHTML(formatMoney(incomeTotal))}</strong></div>
+        <div class="print-kpi-box"><span>Net Cashflow</span><strong>${escapeHTML((netCashflow < 0 ? "-" : "") + formatMoney(Math.abs(netCashflow)))}</strong></div>
+        <div class="print-kpi-box"><span>Receivable / Payable</span><strong>${escapeHTML(formatMoney(receivable))} / ${escapeHTML(formatMoney(payable))}</strong></div>
+      </div>
+      <h2 class="print-section-title">Main Cost Entries (${data.mainCosts.length})</h2>
+      ${mainRows}
+      <h2 class="print-section-title">Daily Expense Entries (${data.dailyExpenses.length})</h2>
+      ${dailyRows}
+      <h2 class="print-section-title">Debt / Loan Records (${data.debts.length})</h2>
+      ${debtRows}
+      <h2 class="print-section-title">Income Records (${data.incomes.length})</h2>
+      ${incomeRows}
+    `;
+  }
+
+
+  function printMonthlyReport() {
+    if (!dom.printReportSheet) {
+      window.print();
+      return;
+    }
+    dom.printReportSheet.innerHTML = buildPrintReportHtml();
+    document.body.classList.add("printing-report");
+
+    const cleanup = () => {
+      document.body.classList.remove("printing-report");
+    };
+
+    window.addEventListener("afterprint", cleanup, { once: true });
+    setTimeout(() => {
+      window.print();
+      setTimeout(cleanup, 1200);
+    }, 60);
+  }
+
+
+  async function downloadMonthlyPdf() {
+    const filename = `finance-report-${state.selectedMonth}.pdf`;
     try {
-      const blob =
-        createPdfBlob();
-
-      downloadBlob(
-        blob,
-        `finance-report-${state.selectedMonth}.pdf`
+      const blob = createPdfBlob();
+      const isNativeCapacitor = Boolean(
+        window.Capacitor &&
+          typeof window.Capacitor.isNativePlatform === "function" &&
+          window.Capacitor.isNativePlatform()
       );
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
-      showToast(
-        "Monthly PDF downloaded."
-      );
+      if (
+        (isNativeCapacitor || isIOS) &&
+        typeof File === "function" &&
+        navigator.share &&
+        navigator.canShare
+      ) {
+        const pdfFile = new File([blob], filename, { type: "application/pdf" });
+        if (navigator.canShare({ files: [pdfFile] })) {
+          try {
+            await navigator.share({
+              files: [pdfFile],
+              title: `Finance Report - ${getMonthName(state.selectedMonth)}`
+            });
+            showToast("Monthly PDF ready to save or share.");
+            return;
+          } catch (shareErr) {
+            if (shareErr && shareErr.name === "AbortError") {
+              return;
+            }
+          }
+        }
+      }
+
+      if (isNativeCapacitor) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || "");
+          const link = document.createElement("a");
+          link.href = dataUrl;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+        };
+        reader.readAsDataURL(blob);
+        showToast("Exporting monthly PDF...");
+        return;
+      }
+
+      downloadBlob(blob, filename);
+      showToast("Monthly PDF downloaded.");
     } catch (error) {
-      console.error(
-        "PDF error:",
-        error
-      );
-
-      showToast(
-        "Could not generate PDF.",
-        "error"
-      );
+      console.error("PDF error:", error);
+      showToast("Could not generate PDF. Opening print view...", "error");
+      printMonthlyReport();
     }
   }
 
@@ -4436,10 +5552,86 @@
   );
 
 
+  if (dom.printPdfBtn) {
+    dom.printPdfBtn.addEventListener(
+      "click",
+      printMonthlyReport
+    );
+  }
+
+
   dom.dashboardPdfBtn.addEventListener(
     "click",
     downloadMonthlyPdf
   );
+
+
+  if (dom.topbarPdfBtn) {
+    dom.topbarPdfBtn.addEventListener(
+      "click",
+      downloadMonthlyPdf
+    );
+  }
+
+
+  /* =========================================================
+     THEME TOGGLE (LIGHT / DARK)
+  ========================================================= */
+
+  function applyTheme(theme) {
+    const resolved =
+      theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute(
+      "data-theme",
+      resolved
+    );
+    const metaTheme = document.querySelector(
+      'meta[name="theme-color"]'
+    );
+    if (metaTheme) {
+      metaTheme.setAttribute(
+        "content",
+        resolved === "dark"
+          ? "#2c3136"
+          : "#A8C1C5"
+      );
+    }
+  }
+
+
+  function initTheme() {
+    const saved =
+      localStorage.getItem(THEME_KEY);
+    if (saved) {
+      applyTheme(saved);
+      return;
+    }
+    applyTheme("light");
+  }
+
+
+  if (dom.themeToggleBtn) {
+    dom.themeToggleBtn.addEventListener(
+      "click",
+      () => {
+        const current =
+          document.documentElement.getAttribute(
+            "data-theme"
+          ) === "dark"
+            ? "dark"
+            : "light";
+        const next =
+          current === "dark"
+            ? "light"
+            : "dark";
+        localStorage.setItem(
+          THEME_KEY,
+          next
+        );
+        applyTheme(next);
+      }
+    );
+  }
 
 
   /* =========================================================
@@ -4511,6 +5703,8 @@
   ========================================================= */
 
   function init() {
+    initTheme();
+
     state =
       normalizeStore(state);
 
@@ -4526,6 +5720,7 @@
       state.selectedMonth;
 
     updateDateInputLimits();
+    refreshOptionSelects();
 
     resetDailyExpenseForm();
     resetMainCostForm();
